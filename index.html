@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculus From Zero</title>
+<meta name="claude:search" content="Beginner-friendly interactive notes on calculus covering differentiation, integration, integration by substitution and integration by parts. Readers drag a point along a curve to see its slope, shrink a gap to watch a secant become a tangent, add rectangles to fill the area under a curve, step through worked examples and test themselves with a short quiz. Laid out like a metro map, with one coloured line per topic and a cheat sheet at the end.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: warm, plain words, no assumed maths
+   IDEA a metro map: one coloured line per topic, each idea a station you stop at
+   PICTURE live graphs: drag a point to see slope, shrink a gap, stack rectangles
+   COLOUR white / night #0e1116, red diff, blue integration, amber substitution, green parts
+   TYPE Figtree 800 headings + Figtree text, STIX Two italic for maths
+   LAYOUT title and route on top, big graph beneath with readout beside; stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b1);--line:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f4f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--c:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,6vw,56px)}h2{font-size:clamp(30px,4.2vw,44px)}h3{font-size:22px;margin-top:1.4em}
+p{margin:0 0 1em;max-width:68ch}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic;font-size:1.12em;white-space:nowrap}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.fig{position:relative;min-height:340px;background:var(--soft);border-radius:14px;overflow:hidden;touch-action:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:4px}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+button[aria-pressed=true],button.on{background:var(--c);color:#fff;border-color:var(--c)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--c);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--mute);max-width:60ch}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:22px 0 4px;list-style:none;padding:0}
+.route li{display:flex;align-items:center}
+.route a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 4px;min-height:44px}
+.route a::before{content:"";width:20px;height:20px;border-radius:50%;border:5px solid var(--k);background:var(--bg);flex:none}
+.route li+li::before{content:"";width:clamp(14px,3vw,44px);height:8px;background:var(--k);margin:0 6px 0 2px;border-radius:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:26px;--c:var(--red)}
+.hero .fig{min-height:430px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.big{font-size:clamp(48px,7vw,76px);font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:330px}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1>Calculus, from zero</h1>
+  <p class="lede">Calculus is two simple questions. How steep is this, right here? And how much has piled up so far? Everything below answers one of those two. No maths background needed: drag, slide and click as you read.</p>
+  <ol class="route" aria-label="Topics">
+   <li style="--k:var(--ink)"><a href="#basics">Warm-up</a></li>
+   <li style="--k:var(--red)"><a href="#diff">Differentiation</a></li>
+   <li style="--k:var(--blue)"><a href="#int">Integration</a></li>
+   <li style="--k:var(--amber)"><a href="#sub">Substitution</a></li>
+   <li style="--k:var(--green)"><a href="#parts">By parts</a></li>
+   <li style="--k:var(--ink)"><a href="#quiz">Practice</a></li>
+  </ol>
+  <div class="hero">
+   <div class="fig" id="hf" aria-label="Graph of a curve with a draggable point and its tangent line"><svg id="hs"></svg></div>
+   <div class="panel">
+    <div class="chips" id="hc">
+     <button data-c="sq" aria-pressed="true">Valley <span class="m">x²</span></button>
+     <button data-c="cu" aria-pressed="false">Hills <span class="m">x³/3 − x</span></button>
+     <button data-c="sn" aria-pressed="false">Wave <span class="m">sin x</span></button>
+    </div>
+    <label for="hx" class="note">Drag the dot on the graph, or use this slider</label>
+    <input type="range" id="hx" min="0" max="1000" value="680">
+    <div><div class="note">Steepness (slope) at the dot</div><div class="big" id="hb">2</div></div>
+    <p id="ht" style="margin:0"></p>
+    <p class="note">The red line just touches the curve at the dot. Its slope is the <b>derivative</b>. That is all differentiation means.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.sec{border-top:1px solid var(--line)}
+.stop{display:flex;align-items:center;gap:14px}
+.stop::before{content:"";width:34px;height:34px;border-radius:50%;border:8px solid var(--c);flex:none;background:var(--bg)}
+.line{border-left:8px solid var(--c);padding-left:clamp(16px,3vw,40px);margin-left:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.box{background:var(--soft);border-radius:14px;padding:18px 20px;margin:0 0 1em}
+.box p:last-child{margin:0}
+.say{border-left:4px solid var(--c);padding:4px 0 4px 16px;margin:1em 0;font-size:18px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.line{margin-left:0;padding-left:14px;border-left-width:5px}}
+</style>
+<section class="band sec" id="basics" style="--c:var(--ink)">
+ <div class="wrap">
+  <h2 class="stop">Warm-up: the four ideas you need</h2>
+  <div class="line">
+   <div class="cols">
+    <div>
+     <h3>1. A function is a machine</h3>
+     <p>You put a number in, it gives a number out. We write the machine as <span class="m">f(x)</span>, said “f of x”. If <span class="m">f(x) = x²</span>, then putting in 3 gives 3 × 3 = 9.</p>
+     <h3>2. Powers are repeated multiplying</h3>
+     <p><span class="m">x²</span> means <span class="m">x × x</span>. <span class="m">x³</span> means <span class="m">x × x × x</span>. The small raised number is the <b>power</b>. Two handy ones: <span class="m">x¹ = x</span> and <span class="m">x⁰ = 1</span>.</p>
+    </div>
+    <div>
+     <h3>3. A graph is the machine drawn out</h3>
+     <p>For every input <span class="m">x</span> (going right) we mark the output <span class="m">y</span> (going up). Join the dots and you get a curve.</p>
+     <h3>4. Slope means steepness</h3>
+     <p>Slope = how far you go <b>up</b> for every <b>1 step right</b>. Slope 3 is a steep climb, 0 is flat ground, −2 is downhill.</p>
+     <div class="box"><p>Slope = rise ÷ run. Walk 4 steps right and climb 8 up: slope is 8 ÷ 4 = 2.</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:stretch;margin:12px 0 26px}
+.lab .fig{min-height:320px}
+.read{font-variant-numeric:tabular-nums;font-size:18px}
+.read b{font-size:30px;display:block;line-height:1.1;color:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto}
+.mach{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.mach label{display:flex;flex-direction:column;font-size:15px;color:var(--mute)}
+.mach input{font:16px Figtree,sans-serif;width:90px;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.out{font-size:22px;margin-top:12px}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}}
+</style>
+<section class="band sec" id="diff" style="--c:var(--red)">
+ <div class="wrap">
+  <h2 class="stop">Differentiation: how steep, right here?</h2>
+  <div class="line">
+   <p>A straight line has one slope everywhere. A curve keeps changing: steep here, flat there. Differentiation finds the slope at <b>one exact point</b>. The answer is called the <b>derivative</b>, written <span class="m">f′(x)</span> (“f dash of x”) or <span class="m">dy/dx</span>.</p>
+   <p class="say">Everyday version: your car’s speedometer. Distance keeps changing; the speedometer tells you how fast it is changing <em>right now</em>. Speed is the derivative of distance.</p>
+
+   <h3>Where it comes from: zoom in until the curve looks straight</h3>
+   <p>We can only measure slope between two points. So pick a second point a small gap <span class="m">h</span> away, draw a line through both, then shrink the gap. As <span class="m">h</span> gets tiny, that line settles onto the true slope.</p>
+   <div class="lab">
+    <div class="fig"><svg id="ss"></svg></div>
+    <div class="panel">
+     <label for="sh" class="note">Gap between the two points, <span class="m">h</span></label>
+     <input type="range" id="sh" min="1" max="200" value="150">
+     <div class="read" id="sr"></div>
+     <p class="note">Curve: <span class="m">y = x²</span>, first point at <span class="m">x = 1</span>. The slope heads to exactly 2 as the gap vanishes.</p>
+    </div>
+   </div>
+
+   <h3>The shortcut everyone uses: the power rule</h3>
+   <div class="cols">
+    <div>
+     <p>Nobody shrinks gaps by hand. For powers of <span class="m">x</span> there is a two-step trick:</p>
+     <div class="box"><p><b>1.</b> Bring the power down to the front and multiply.<br><b>2.</b> Take 1 off the power.</p></div>
+     <p><span class="m">x³ → 3x²</span> &nbsp; <span class="m">5x⁴ → 20x³</span> &nbsp; <span class="m">x² → 2x</span></p>
+     <p>That last one matches the graph above: at <span class="m">x = 1</span> the slope is 2 × 1 = 2.</p>
+    </div>
+    <div class="box">
+     <p style="font-weight:600">Try it: type a number in front and a power</p>
+     <div class="mach">
+      <label for="pa">Number in front<input type="number" id="pa" value="4" step="1"></label>
+      <label for="pn">Power<input type="number" id="pn" value="3" step="1"></label>
+     </div>
+     <div class="out" id="po"></div>
+    </div>
+   </div>
+
+   <h3>The rules table</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>Function</th><th>Derivative</th><th>In plain words</th></tr></thead>
+    <tbody>
+     <tr><td class="m">7 (any plain number)</td><td class="m">0</td><td>A flat line never climbs</td></tr>
+     <tr><td class="m">xⁿ</td><td class="m">n xⁿ⁻¹</td><td>Power to the front, power minus one</td></tr>
+     <tr><td class="m">k · f(x)</td><td class="m">k · f′(x)</td><td>A number in front just waits there</td></tr>
+     <tr><td class="m">f(x) + g(x)</td><td class="m">f′(x) + g′(x)</td><td>Do each piece on its own</td></tr>
+     <tr><td class="m">sin x</td><td class="m">cos x</td><td>Learn by heart</td></tr>
+     <tr><td class="m">cos x</td><td class="m">−sin x</td><td>Note the minus</td></tr>
+     <tr><td class="m">eˣ</td><td class="m">eˣ</td><td>The only function that is its own slope</td></tr>
+     <tr><td class="m">ln x</td><td class="m">1/x</td><td>Natural log</td></tr>
+    </tbody>
+   </table></div>
+   <div class="box" style="margin-top:16px"><p><b>Worked example.</b> <span class="m">y = 5x² + 3x + 7</span>. Do each piece: <span class="m">5x² → 10x</span>, <span class="m">3x → 3</span>, <span class="m">7 → 0</span>. So <span class="m">dy/dx = 10x + 3</span>.</p></div>
+
+   <h3>Two more rules (you will need them later)</h3>
+   <div class="cols">
+    <div class="box">
+     <p><b>Chain rule</b>: a machine inside a machine. Differentiate the outside, keep the inside as it is, then multiply by the slope of the inside.</p>
+     <p><span class="m">(x² + 1)⁵ → 5(x² + 1)⁴ × 2x</span></p>
+     <p class="note">Substitution is this rule run backwards.</p>
+    </div>
+    <div class="box">
+     <p><b>Product rule</b>: two things multiplied, <span class="m">u × v</span>.</p>
+     <p><span class="m">(uv)′ = u′v + uv′</span></p>
+     <p>“Slope of first times second, plus first times slope of second.”</p>
+     <p class="note">Integration by parts is this rule run backwards.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="int" style="--c:var(--blue)">
+ <div class="wrap">
+  <h2 class="stop">Integration: how much has piled up?</h2>
+  <div class="line">
+   <p>Integration is differentiation in reverse. Two ways to picture it, and both are true:</p>
+   <div class="cols">
+    <div class="box"><p><b>Undo the slope.</b> If the slope is <span class="m">2x</span>, what curve did it come from? Answer: <span class="m">x²</span>.</p></div>
+    <div class="box"><p><b>Area under a curve.</b> Speed × time = distance. Add up speed over a trip and you get how far you went.</p></div>
+   </div>
+   <p>The symbol is <span class="m">∫</span>, a stretched S for “sum”. You read <span class="m">∫ f(x) dx</span> as “add up <span class="m">f(x)</span> over lots of tiny steps <span class="m">dx</span>”. The <span class="m">dx</span> just tells you which letter is moving.</p>
+
+   <h3>Fill the area with rectangles</h3>
+   <p>We can’t measure a curvy area directly, but rectangles are easy: width × height. Use more, thinner rectangles and the gaps shrink.</p>
+   <div class="lab">
+    <div class="fig"><svg id="rs"></svg></div>
+    <div class="panel">
+     <label for="rn" class="note">Number of rectangles</label>
+     <input type="range" id="rn" min="1" max="60" value="5">
+     <div class="read" id="rr"></div>
+     <p class="note">Area under <span class="m">y = x²</span> from 0 to 3. With endless thin rectangles the answer is exactly 9. Integration gives us that 9 without adding anything up.</p>
+    </div>
+   </div>
+
+   <h3>The reverse power rule</h3>
+   <div class="cols">
+    <div>
+     <div class="box"><p><b>1.</b> Add 1 to the power.<br><b>2.</b> Divide by the new power.<br><b>3.</b> Add <span class="m">+ C</span>.</p></div>
+     <p><span class="m">∫ x² dx = x³/3 + C</span><br><span class="m">∫ 6x dx = 3x² + C</span><br><span class="m">∫ 5 dx = 5x + C</span></p>
+     <p class="note">One exception: <span class="m">∫ 1/x dx = ln|x| + C</span>, because adding 1 to the power −1 would mean dividing by zero.</p>
+     <p>The machine in the red section also shows the integral of whatever you type.</p>
+    </div>
+    <div>
+     <h3 style="margin-top:0">Why “+ C”?</h3>
+     <p>Plain numbers vanish when you differentiate. <span class="m">x² + 1</span>, <span class="m">x² + 5</span> and <span class="m">x² − 2</span> all have slope <span class="m">2x</span>. Going backwards, we can’t know which one it was, so we write <span class="m">+ C</span>: “plus some number”.</p>
+     <div class="fig" style="min-height:250px"><svg id="cs"></svg></div>
+     <label for="cc" class="note">Slide <span class="m">C</span>: the curve moves up and down, but the slope at <span class="m">x = 1</span> stays 2</label>
+     <input type="range" id="cc" min="-2" max="4" step="1" value="0">
+    </div>
+   </div>
+
+   <h3>Definite integrals: an actual number</h3>
+   <p>Put start and end values on the sign, <span class="m">∫₀³</span>, and you get a number instead of a formula. Integrate, then do <b>(top value plugged in) − (bottom value plugged in)</b>. The <span class="m">C</span> cancels, so you can leave it out.</p>
+   <div class="box"><p><span class="m">∫₀³ x² dx = [x³/3]₀³ = 27/3 − 0/3 = 9</span>. The same 9 the rectangles were creeping towards.</p></div>
+
+   <div class="scroll"><table>
+    <thead><tr><th>Function</th><th>Integral</th></tr></thead>
+    <tbody>
+     <tr><td class="m">xⁿ</td><td class="m">xⁿ⁺¹/(n+1) + C</td></tr>
+     <tr><td class="m">1/x</td><td class="m">ln|x| + C</td></tr>
+     <tr><td class="m">eˣ</td><td class="m">eˣ + C</td></tr>
+     <tr><td class="m">cos x</td><td class="m">sin x + C</td></tr>
+     <tr><td class="m">sin x</td><td class="m">−cos x + C</td></tr>
+    </tbody>
+   </table></div>
+   <p class="say" style="margin-top:18px">Golden habit: you can always check an integral by differentiating your answer. You should get back what you started with.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.steps{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--soft);border-radius:12px;padding:14px 16px}
+.st[hidden]{display:none}
+.st .n{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}
+#sub .st .n{color:#111}
+.st p{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.ex{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.ex>p:first-child{font-size:20px}
+</style>
+<section class="band sec" id="sub" style="--c:var(--amber)">
+ <div class="wrap">
+  <h2 class="stop">Integration by substitution: rename the messy part</h2>
+  <div class="line">
+   <p>Some integrals look scary only because something messy sits inside. Substitution swaps that messy part for a single letter, <span class="m">u</span>, so the integral becomes one from the simple table.</p>
+   <div class="cols">
+    <div class="box"><p><b>When to use it:</b> you can see a “thing inside” <em>and</em> (roughly) that thing’s derivative sitting alongside it.</p><p>In <span class="m">2x(x² + 1)⁵</span>, the inside is <span class="m">x² + 1</span> and its derivative <span class="m">2x</span> is right there.</p></div>
+    <div class="box"><p><b>The recipe</b></p><p>1. Choose <span class="m">u</span> = the inside.<br>2. Differentiate: <span class="m">du = u′ dx</span>.<br>3. Swap everything over to <span class="m">u</span>.<br>4. Integrate the easy version.<br>5. Put the original back in place of <span class="m">u</span>.</p></div>
+   </div>
+
+   <div class="ex">
+    <p>Example 1: <span class="m">∫ 2x (x² + 1)⁵ dx</span></p>
+    <div class="steps" data-steps>
+     <div class="st"><span class="n">1</span><p>Let <span class="m">u = x² + 1</span>. That is the inside.</p></div>
+     <div class="st"><span class="n">2</span><p>Differentiate: <span class="m">du/dx = 2x</span>, so <span class="m">du = 2x dx</span>.</p></div>
+     <div class="st"><span class="n">3</span><p>Spot <span class="m">2x dx</span> in the question and swap it for <span class="m">du</span>: the integral becomes <span class="m">∫ u⁵ du</span>.</p></div>
+     <div class="st"><span class="n">4</span><p>Reverse power rule: <span class="m">u⁶/6 + C</span>.</p></div>
+     <div class="st"><span class="n">5</span><p>Put <span class="m">x² + 1</span> back: <b class="m">(x² + 1)⁶/6 + C</b>.</p></div>
+     <div class="st"><span class="n">✓</span><p>Check by differentiating with the chain rule: <span class="m">6(x² + 1)⁵/6 × 2x = 2x(x² + 1)⁵</span>. Back where we started.</p></div>
+    </div>
+    <div class="bar"><button data-next>Next step</button><button data-all>Show all</button><button data-reset>Start again</button></div>
+   </div>
+
+   <div class="ex">
+    <p>Example 2: <span class="m">∫ cos(3x) dx</span> (the derivative is “missing” a number)</p>
+    <div class="steps" data-steps>
+     <div class="st"><span class="n">1</span><p>Let <span class="m">u = 3x</span>.</p></div>
+     <div class="st"><span class="n">2</span><p><span class="m">du = 3 dx</span>, so <span class="m">dx = du/3</span>.</p></div>
+     <div class="st"><span class="n">3</span><p>Swap: <span class="m">∫ cos(u) · du/3 = ⅓ ∫ cos u du</span>. A plain number can always be moved outside.</p></div>
+     <div class="st"><span class="n">4</span><p>Integrate: <span class="m">⅓ sin u + C</span>.</p></div>
+     <div class="st"><span class="n">5</span><p>Put it back: <b class="m">⅓ sin(3x) + C</b>.</p></div>
+    </div>
+    <div class="bar"><button data-next>Next step</button><button data-all>Show all</button><button data-reset>Start again</button></div>
+   </div>
+
+   <div class="ex">
+    <p>Example 3: <span class="m">∫ x e^(x²) dx</span></p>
+    <div class="steps" data-steps>
+     <div class="st"><span class="n">1</span><p>Let <span class="m">u = x²</span> (the inside of the power).</p></div>
+     <div class="st"><span class="n">2</span><p><span class="m">du = 2x dx</span>, so <span class="m">x dx = du/2</span>.</p></div>
+     <div class="st"><span class="n">3</span><p>Swap: <span class="m">½ ∫ eᵘ du</span>.</p></div>
+     <div class="st"><span class="n">4</span><p>Integrate and put back: <b class="m">½ e^(x²) + C</b>.</p></div>
+    </div>
+    <div class="bar"><button data-next>Next step</button><button data-all>Show all</button><button data-reset>Start again</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:12px 0}
+.pick button{border-radius:14px;min-height:64px;font-size:18px}
+.res{border-radius:12px;padding:16px 18px;background:var(--soft);min-height:120px}
+.res.good{box-shadow:inset 0 0 0 2px var(--green)}
+.res.bad{box-shadow:inset 0 0 0 2px var(--red)}
+.liate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.liate div{background:var(--soft);border-radius:10px;padding:10px;text-align:center;font-size:15px}
+.liate b{display:block;font-size:26px;color:var(--green)}
+@media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr)}.liate{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.liate div{padding:8px 2px;font-size:12px}}
+</style>
+<section class="band sec" id="parts" style="--c:var(--green)">
+ <div class="wrap">
+  <h2 class="stop">Integration by parts: for two different things multiplied</h2>
+  <div class="line">
+   <p>Use this when two <em>unrelated</em> kinds of thing are multiplied, like <span class="m">x</span> times <span class="m">eˣ</span>, or <span class="m">x</span> times <span class="m">cos x</span>. Substitution won’t help because neither piece is the other one’s derivative.</p>
+   <div class="box" style="font-size:22px;text-align:center"><p><span class="m">∫ u dv = uv − ∫ v du</span></p></div>
+   <p>In words: <b>split the problem into two parts.</b> Call one part <span class="m">u</span> (you will differentiate it) and the rest <span class="m">dv</span> (you will integrate it). The formula swaps your hard integral for a new one that, if you chose well, is easier.</p>
+   <p class="note">Rhyme to remember: “u v minus the integral of v du.”</p>
+
+   <h3>Which part should be u? Use LIATE</h3>
+   <p>Pick <span class="m">u</span> as whichever piece comes <b>first</b> in this list. Things early in the list get simpler when differentiated.</p>
+   <div class="liate">
+    <div><b>L</b>Logs</div><div><b>I</b>Inverse trig</div><div><b>A</b>Algebra (x, x²)</div><div><b>T</b>Trig</div><div><b>E</b>Exponentials</div>
+   </div>
+
+   <div class="ex">
+    <p>Try it yourself: <span class="m">∫ x eˣ dx</span>. Which do you pick as <span class="m">u</span>?</p>
+    <div class="pick" id="pk">
+     <button data-p="a"><span class="m">u = x</span></button>
+     <button data-p="b"><span class="m">u = eˣ</span></button>
+    </div>
+    <div class="res" id="pr"><p class="note">Pick one to see what happens.</p></div>
+   </div>
+
+   <div class="ex">
+    <p>Example: <span class="m">∫ x cos x dx</span></p>
+    <div class="steps" data-steps>
+     <div class="st"><span class="n">1</span><p>LIATE: <span class="m">x</span> is Algebra, <span class="m">cos x</span> is Trig. A comes first, so <span class="m">u = x</span> and <span class="m">dv = cos x dx</span>.</p></div>
+     <div class="st"><span class="n">2</span><p>Differentiate <span class="m">u</span>: <span class="m">du = dx</span>. Integrate <span class="m">dv</span>: <span class="m">v = sin x</span>.</p></div>
+     <div class="st"><span class="n">3</span><p>Formula: <span class="m">uv − ∫ v du = x sin x − ∫ sin x dx</span>.</p></div>
+     <div class="st"><span class="n">4</span><p><span class="m">∫ sin x dx = −cos x</span>, so minus that is plus: <b class="m">x sin x + cos x + C</b>.</p></div>
+     <div class="st"><span class="n">✓</span><p>Check (product rule): <span class="m">sin x + x cos x − sin x = x cos x</span>. Correct.</p></div>
+    </div>
+    <div class="bar"><button data-next>Next step</button><button data-all>Show all</button><button data-reset>Start again</button></div>
+   </div>
+
+   <div class="ex">
+    <p>A clever one: <span class="m">∫ ln x dx</span> (only one thing?)</p>
+    <div class="steps" data-steps>
+     <div class="st"><span class="n">1</span><p>Think of it as <span class="m">ln x × 1</span>. Logs come first: <span class="m">u = ln x</span>, <span class="m">dv = 1 dx</span>.</p></div>
+     <div class="st"><span class="n">2</span><p><span class="m">du = (1/x) dx</span> and <span class="m">v = x</span>.</p></div>
+     <div class="st"><span class="n">3</span><p><span class="m">x ln x − ∫ x · (1/x) dx = x ln x − ∫ 1 dx</span>.</p></div>
+     <div class="st"><span class="n">4</span><p>Answer: <b class="m">x ln x − x + C</b>.</p></div>
+    </div>
+    <div class="bar"><button data-next>Next step</button><button data-all>Show all</button><button data-reset>Start again</button></div>
+   </div>
+
+   <h3>Substitution or parts? A quick test</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>You see…</th><th>Try</th><th>Example</th></tr></thead>
+    <tbody>
+     <tr><td>A thing inside, with its derivative nearby</td><td>Substitution</td><td class="m">2x cos(x²)</td></tr>
+     <tr><td>Two unrelated types multiplied</td><td>By parts</td><td class="m">x eˣ, x sin x</td></tr>
+     <tr><td>A lone ln x or similar</td><td>By parts with dv = dx</td><td class="m">ln x</td></tr>
+     <tr><td>Just powers added together</td><td>Neither: reverse power rule</td><td class="m">3x² + 4x</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.q{border:2px solid var(--line);border-radius:14px;padding:18px}
+.q>p:first-child{font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{border-radius:10px;text-align:left;border-color:var(--line);--c:var(--ink)}
+.opts button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.no{background:var(--red);border-color:var(--red);color:#fff}
+.why{margin:12px 0 0;font-size:15px}
+.score{font-size:22px;font-weight:800}
+</style>
+<section class="band sec" id="quiz" style="--c:var(--ink)">
+ <div class="wrap">
+  <h2 class="stop">Practice: check yourself</h2>
+  <div class="line">
+   <p>Tap an answer. You’ll see straight away whether it’s right, and why.</p>
+   <p class="score" id="qs" aria-live="polite">0 of 9 answered</p>
+   <div class="qz" id="qz"></div>
+   <div class="bar" style="margin-top:16px"><button id="qr">Clear my answers</button></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.cheat div{border-top:8px solid var(--k);background:var(--soft);border-radius:0 0 12px 12px;padding:14px 16px}
+.cheat h3{margin:0 0 8px;font-size:20px}
+.cheat p{margin:0 0 6px}
+footer{color:var(--mute);font-size:15px}
+</style>
+<section class="band sec" id="cheat" style="--c:var(--ink)">
+ <div class="wrap">
+  <h2>One-page cheat sheet</h2>
+  <div class="cheat">
+   <div style="--k:var(--red)"><h3>Differentiate</h3><p>Slope at a point.</p><p class="m">xⁿ → n xⁿ⁻¹</p><p>Numbers alone → 0</p><p class="m">(uv)′ = u′v + uv′</p></div>
+   <div style="--k:var(--blue)"><h3>Integrate</h3><p>Undo the slope / area.</p><p class="m">xⁿ → xⁿ⁺¹/(n+1) + C</p><p>Always add <span class="m">+ C</span></p><p>Definite: top − bottom</p></div>
+   <div style="--k:var(--amber)"><h3>Substitution</h3><p>Inside thing + its derivative.</p><p><span class="m">u</span> = inside, find <span class="m">du</span>, swap, integrate, swap back.</p></div>
+   <div style="--k:var(--green)"><h3>By parts</h3><p>Two unrelated things multiplied.</p><p class="m">∫ u dv = uv − ∫ v du</p><p>Choose <span class="m">u</span> with LIATE.</p></div>
+  </div>
+  <footer><p style="margin-top:24px">Stuck on any integral? Differentiate your answer. If you get the question back, you’re right.</p></footer>
+ </div>
+</section>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const fmt=v=>{const r=Math.round(v*100)/100;return (Object.is(r,-0)?0:r).toString().replace('-','−')};
+const frame=(s,o)=>{const W=s.clientWidth,H=s.clientHeight,p=o.p||30;const X=x=>p+(x-o.x0)/(o.x1-o.x0)*(W-2*p);const Y=y=>H-p-(y-o.y0)/(o.y1-o.y0)*(H-2*p);const ix=px=>o.x0+(px-p)/(W-2*p)*(o.x1-o.x0);let g='';const st=o.step||1;for(let x=Math.ceil(o.x0/st)*st;x<=o.x1;x+=st)g+=`<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="${H}" stroke="var(--line)"/>`;for(let y=Math.ceil(o.y0/st)*st;y<=o.y1;y+=st)g+=`<line y1="${Y(y)}" y2="${Y(y)}" x1="0" x2="${W}" stroke="var(--line)"/>`;g+=`<line x1="${X(o.x0)-p}" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1.5"/><line y1="0" y2="${H}" x1="${X(0)}" x2="${X(0)}" stroke="var(--mute)" stroke-width="1.5"/>`;return{W,H,X,Y,ix,g}};
+const curve=(F,f,a,b,col,w)=>{let d='';const n=240;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;let y=F.Y(f(x));y=Math.max(-2000,Math.min(4000,y));d+=(i?'L':'M')+F.X(x).toFixed(1)+' '+y.toFixed(1)}return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||3.5}" stroke-linecap="round"/>`};
+const line=(F,x0,y0,m,a,b,col,w)=>`<line x1="${F.X(a)}" y1="${F.Y(y0+m*(a-x0))}" x2="${F.X(b)}" y2="${F.Y(y0+m*(b-x0))}" stroke="${col}" stroke-width="${w||3}" stroke-linecap="round"/>`;
+
+/* hero */
+const C={sq:{f:x=>x*x,d:x=>2*x,x0:-3,x1:3,y0:-2,y1:9,fn:'2x',sub:a=>`2 × ${fmt(a)}`},cu:{f:x=>x**3/3-x,d:x=>x*x-1,x0:-2.6,x1:2.6,y0:-3,y1:3,fn:'x² − 1',sub:a=>`${fmt(a)}² − 1`},sn:{f:Math.sin,d:Math.cos,x0:-3.4,x1:3.4,y0:-1.8,y1:1.8,fn:'cos x',sub:a=>`cos(${fmt(a)})`}};
+let ck='sq',ha=1.0;const hs=document.getElementById('hs'),hx=document.getElementById('hx');
+const lim=c=>[c.x0+0.25,c.x1-1.15];
+const drawH=()=>{const c=C[ck],F=frame(hs,c),y=c.f(ha),m=c.d(ha);let h=F.g+curve(F,c.f,c.x0,c.x1,'var(--ink)',3.5)+line(F,ha,y,m,c.x0,c.x1,'var(--red)',3);
+ h+=`<line x1="${F.X(ha)}" y1="${F.Y(y)}" x2="${F.X(ha+1)}" y2="${F.Y(y)}" stroke="var(--red)" stroke-dasharray="5 5" stroke-width="2"/><line x1="${F.X(ha+1)}" y1="${F.Y(y)}" x2="${F.X(ha+1)}" y2="${F.Y(y+m)}" stroke="var(--red)" stroke-dasharray="5 5" stroke-width="2"/>`;
+ h+=`<text x="${(F.X(ha)+F.X(ha+1))/2}" y="${F.Y(y)+(m>=0?20:-10)}" text-anchor="middle">1 step right</text><text x="${F.X(ha+1)+8}" y="${(F.Y(y)+F.Y(y+m))/2+5}">${m>=0?'up':'down'} ${fmt(Math.abs(m))}</text>`;
+ h+=`<circle cx="${F.X(ha)}" cy="${F.Y(y)}" r="11" fill="var(--red)" stroke="var(--soft)" stroke-width="4" style="cursor:grab"/>`;hs.innerHTML=h;
+ document.getElementById('hb').textContent=fmt(m);
+ const word=Math.abs(m)<0.05?'Flat: the very top or bottom of a hill.':m>0?'Uphill: the curve is rising here.':'Downhill: the curve is falling here.';
+ document.getElementById('ht').innerHTML=`${word}<br>Rule: slope <span class="m">= ${c.fn}</span> → ${c.sub(ha)} = <b>${fmt(m)}</b>`;
+ const [a,b]=lim(c);hx.value=Math.round((ha-a)/(b-a)*1000)};
+const roH=new ResizeObserver(drawH);roH.observe(hs);
+hx.addEventListener('input',()=>{const [a,b]=lim(C[ck]);ha=a+(b-a)*hx.value/1000;drawH()});
+let drag=false;const setX=e=>{const r=hs.getBoundingClientRect(),F=frame(hs,C[ck]),[a,b]=lim(C[ck]);ha=Math.max(a,Math.min(b,F.ix(e.clientX-r.left)));drawH()};
+hs.addEventListener('pointerdown',e=>{drag=true;hs.setPointerCapture(e.pointerId);setX(e)});
+hs.addEventListener('pointermove',e=>{if(drag)setX(e)});
+hs.addEventListener('pointerup',()=>drag=false);hs.addEventListener('pointercancel',()=>drag=false);
+document.querySelectorAll('#hc button').forEach(b=>b.addEventListener('click',()=>{ck=b.dataset.c;document.querySelectorAll('#hc button').forEach(x=>x.setAttribute('aria-pressed',x===b));const [a,bb]=lim(C[ck]);ha=Math.max(a,Math.min(bb,ck==='sn'?0.6:1));drawH()}));
+
+/* secant */
+const ss=document.getElementById('ss'),sh=document.getElementById('sh');
+const drawS=()=>{const h=sh.value/100,o={x0:-0.6,x1:3.6,y0:-1,y1:10},F=frame(ss,o),f=x=>x*x,m=(f(1+h)-1)/h;
+ let g=F.g+curve(F,f,o.x0,o.x1,'var(--ink)')+line(F,1,1,2,o.x0,o.x1,'color-mix(in srgb,var(--red) 35%,transparent)',2)+line(F,1,1,m,o.x0,o.x1,'var(--red)',3);
+ g+=`<circle cx="${F.X(1)}" cy="${F.Y(1)}" r="8" fill="var(--ink)"/><circle cx="${F.X(1+h)}" cy="${F.Y(f(1+h))}" r="8" fill="var(--red)"/>`;
+ if(h>0.25)g+=`<text x="${(F.X(1)+F.X(1+h))/2}" y="${F.Y(0)+20}" text-anchor="middle">gap h = ${fmt(h)}</text>`;ss.innerHTML=g;
+ document.getElementById('sr').innerHTML=`<span class="note">Gap <span class="m">h</span> = ${fmt(h)}</span><b>slope ${m.toFixed(2)}</b><span class="note">rise ${fmt(f(1+h)-1)} ÷ run ${fmt(h)}</span>`};
+const roS=new ResizeObserver(drawS);roS.observe(ss);sh.addEventListener('input',drawS);
+
+/* rectangles */
+const rs=document.getElementById('rs'),rn=document.getElementById('rn');
+const drawR=()=>{const n=+rn.value,o={x0:-0.3,x1:3.4,y0:-0.8,y1:10},F=frame(rs,o),f=x=>x*x,w=3/n;let g=F.g,sum=0;
+ for(let i=0;i<n;i++){const x=i*w,h=f(x);sum+=h*w;g+=`<rect x="${F.X(x)}" y="${F.Y(h)}" width="${Math.max(0.5,F.X(x+w)-F.X(x)-(n<30?1:0))}" height="${F.Y(0)-F.Y(h)}" fill="color-mix(in srgb,var(--blue) 55%,transparent)"/>`}
+ g+=curve(F,f,0,3.3,'var(--ink)')+`<text x="${F.X(3)}" y="${F.Y(0)+20}" text-anchor="middle">3</text>`;rs.innerHTML=g;
+ document.getElementById('rr').innerHTML=`<span class="note">${n} rectangle${n>1?'s':''}</span><b>area ≈ ${sum.toFixed(3)}</b><span class="note">true area 9 · still missing ${(9-sum).toFixed(3)}</span>`};
+const roR=new ResizeObserver(drawR);roR.observe(rs);rn.addEventListener('input',drawR);
+
+/* +C family */
+const cs=document.getElementById('cs'),cc=document.getElementById('cc');
+const drawC=()=>{const k=+cc.value,o={x0:-3,x1:3,y0:-3,y1:10,p:20},F=frame(cs,o);let g=F.g;
+ for(let c=-2;c<=4;c++)if(c!==k)g+=curve(F,x=>x*x+c,o.x0,o.x1,'color-mix(in srgb,var(--blue) 30%,transparent)',2);
+ g+=curve(F,x=>x*x+k,o.x0,o.x1,'var(--blue)',4)+line(F,1,1+k,2,-0.2,2.2,'var(--red)',3)+`<circle cx="${F.X(1)}" cy="${F.Y(1+k)}" r="7" fill="var(--red)"/><text x="${F.X(1)+14}" y="${F.Y(1+k)+22}">y = x² ${k<0?'− '+(-k):'+ '+k}</text>`;cs.innerHTML=g};
+const roC=new ResizeObserver(drawC);roC.observe(cs);cc.addEventListener('input',drawC);
+
+/* power machine */
+const sup=n=>String(n).replace('-','−').split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)]??(ch==='−'?'⁻':ch)).join('');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const coef=(num,den)=>{if(den<0){num=-num;den=-den}const g=gcd(num,den)||1;num/=g;den/=g;return den===1?{s:String(num),v:num}:{s:`${num}/${den}`,v:num/den,frac:true}};
+const term=(num,den,p)=>{const c=coef(num,den);if(c.v===0)return'0';const xs=p===0?'':p===1?'x':'x'+sup(p);if(!xs)return c.s.replace('-','−');let cs=c.s;if(c.frac&&xs)cs=`(${cs})`;if(cs==='1')cs='';if(cs==='-1')cs='−';return(cs+xs).replace('-','−')};
+const pa=document.getElementById('pa'),pn=document.getElementById('pn'),po=document.getElementById('po');
+const runP=()=>{const a=Math.round(+pa.value||0),n=Math.round(+pn.value||0);const f=term(a,1,n);
+ const d=term(a*n,1,n-1);const i=n===-1?`${term(a,1,0)==='1'?'':term(a,1,0)==='−1'?'−':term(a,1,0)} ln|x| + C`:`${term(a,n+1,n+1)} + C`;
+ po.innerHTML=`<div>Function: <span class="m">${f}</span></div><div style="color:var(--red)">Derivative: <span class="m">${d}</span> <span class="note">(${n} × ${a} in front, power ${n} − 1)</span></div><div style="color:var(--blue)">Integral: <span class="m">${a===0?'C':i}</span></div>`};
+pa.addEventListener('input',runP);pn.addEventListener('input',runP);runP();
+
+/* step reveal */
+document.querySelectorAll('.ex').forEach(ex=>{const box=ex.querySelector('[data-steps]');if(!box)return;const st=[...box.children];let k=1;
+ const show=()=>{st.forEach((s,i)=>s.hidden=i>=k);ex.querySelector('[data-next]').disabled=k>=st.length};
+ ex.querySelector('[data-next]').addEventListener('click',()=>{k=Math.min(st.length,k+1);show()});
+ ex.querySelector('[data-all]').addEventListener('click',()=>{k=st.length;show()});
+ ex.querySelector('[data-reset]').addEventListener('click',()=>{k=1;show()});show()});
+
+/* parts picker */
+const PR={a:{c:'good',h:`<p><b>Good choice.</b> <span class="m">u = x</span> → <span class="m">du = dx</span>. <span class="m">dv = eˣ dx</span> → <span class="m">v = eˣ</span>.</p><p><span class="m">x eˣ − ∫ eˣ dx = <b>x eˣ − eˣ + C</b></span>. The leftover integral was easy because <span class="m">x</span> shrank to just 1.</p>`},
+ b:{c:'bad',h:`<p><b>That makes it worse.</b> <span class="m">u = eˣ</span> → <span class="m">du = eˣ dx</span>. <span class="m">dv = x dx</span> → <span class="m">v = x²/2</span>.</p><p><span class="m">(x²/2) eˣ − ∫ (x²/2) eˣ dx</span>. The new integral has <span class="m">x²</span> in it: harder than before. LIATE says Algebra comes before Exponentials, so pick <span class="m">u = x</span>.</p>`}};
+document.querySelectorAll('#pk button').forEach(b=>b.addEventListener('click',()=>{const r=PR[b.dataset.p],pr=document.getElementById('pr');pr.className='res '+r.c;pr.innerHTML=r.h;document.querySelectorAll('#pk button').forEach(x=>x.classList.toggle('on',x===b))}));
+
+/* quiz */
+const Q=[
+ ['What is the derivative of x⁴?',['x³','4x³','4x⁴','x⁵/5'],1,'Power to the front (4), then take 1 off the power: 4x³.'],
+ ['Differentiate 5x² + 3x + 7.',['10x + 3','10x + 3 + 7','5x + 3','10x² + 3x'],0,'5x² → 10x, 3x → 3, and the plain 7 → 0.'],
+ ['How steep is y = x² at x = 3?',['3','9','6','2'],2,'The slope rule is 2x, so 2 × 3 = 6.'],
+ ['∫ 3x² dx = ?',['6x + C','x³ + C','3x³ + C','x³'],1,'Power 2 becomes 3, divide by 3: 3x³/3 = x³. And don’t forget + C.'],
+ ['Why do we add + C to an integral?',['It stands for “calculus”','Plain numbers disappear when you differentiate, so we can’t know which one was there','To make the answer bigger','Only for definite integrals'],1,'x² + 1 and x² + 5 both have slope 2x, so going backwards we write + C.'],
+ ['∫₀² 2x dx = ?',['2','4','8','x² + C'],1,'The integral is x². Top minus bottom: 2² − 0² = 4.'],
+ ['For ∫ 2x cos(x²) dx, with u = x², the answer is…',['sin(x²) + C','cos(x²) + C','2 sin(x²) + C','x² sin(x²) + C'],0,'du = 2x dx, so it becomes ∫ cos u du = sin u + C = sin(x²) + C.'],
+ ['For ∫ x eˣ dx by parts, which should be u?',['eˣ','x','dx','Either works the same'],1,'LIATE: Algebra (x) comes before Exponentials, and x becomes simply 1 when differentiated.'],
+ ['∫ x sin x dx = ?',['−x cos x + sin x + C','x cos x + C','x sin x − cos x + C','−cos x + C'],0,'u = x, v = −cos x: −x cos x − ∫(−cos x) dx = −x cos x + sin x + C.']];
+const qz=document.getElementById('qz'),qs=document.getElementById('qs');let ans={};
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const renderQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>{const a=ans[i];const cl=a===undefined?'':j===q[2]?'ok':j===a?'no':'';return`<button data-q="${i}" data-o="${j}" class="${cl}" ${a!==undefined?'disabled':''}>${esc(o)}</button>`}).join('')}</div>${ans[i]!==undefined?`<p class="why"><b>${ans[i]===q[2]?'Correct.':'Not quite.'}</b> ${esc(q[3])}</p>`:''}</div>`).join('');
+ const k=Object.keys(ans).length,r=Object.keys(ans).filter(i=>ans[i]===Q[i][2]).length;qs.textContent=k?`${r} right out of ${k} answered`:`0 of ${Q.length} answered`};
+qz.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ans[b.dataset.q]=+b.dataset.o;renderQ()});
+document.getElementById('qr').addEventListener('click',()=>{ans={};renderQ()});renderQ();
+}
+</script>
+</body>
+</html>
